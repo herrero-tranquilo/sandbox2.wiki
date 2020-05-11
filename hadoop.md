@@ -11,28 +11,51 @@ ipv4 192.168.204.128
 
 ##### jdk hadoop eclipse 설치
 
-tar xvf /home/hadoop/다운로드/eclipse-java-2020-03-R-linux-gtk-x86_64.tar.gz
+```bash
+$tar xvf /home/hadoop/다운로드/eclipse-java-2020-03-R-linux-gtk-x86_64.tar.gz
 
-chown -R hadoop:hadoop ecliplse/
-chown -R hadoop:hadoop jdk1.8.0_251/
+$chown -R hadoop:hadoop ecliplse/
+$chown -R hadoop:hadoop jdk1.8.0_251/
+```
 
 ##### 기존 openjdk 제거
 openjdk version "1.8.0_242"
 
-rpm -qa|grep jdk
+```bash
+$rpm -qa|grep jdk
+```
 
 java-1.7.0-openjdk-1.7.0.251-2.6.21.1.el7.x86_64
 yum remove java-1.8.0-openjdk-headless-1.8.0.242.b08-1.el7.x86_64
 java-1.8.0-openjdk-1.8.0.242.b08-1.el7.x86_64
 yum remove java-1.7.0-openjdk-headless-1.7.0.251-2.6.21.1.el7.x86_64
 
-java -verison
+```bash
+yum remove java-1.7.0-openjdk-headless-....x86_64
+$java -verison
+```
 
 /home/hadoop
 
 ```bash
 vi .bash_profile
-javapath hadooppath
+
+# .bash_profile
+
+# Get the aliases and functions
+if [ -f ~/.bashrc ]; then
+	. ~/.bashrc
+fi
+
+# User specific environment and startup programs
+
+PATH=$PATH:$HOME/.local/bin:$HOME/bin
+
+export PATH=$PATH:$HOME/bin
+export JAVA_HOME=/user/local/jdk1.8.0_251
+export HADOOP_INSTALL=/user/local/hadoop-2.10.0
+export PATH=$PATH:$JAVA_HOME/bin:$HADOOP_INSTALL/bin
+
 
 source .bash_profile
 ```
@@ -55,16 +78,16 @@ firewall-cmd --reload
 
 ##### ssh rsa키[master,slave1,slave2]
 ```bash
-$cd /home/username
+$cd /home/$username
 
 $ssh-keygen -t rsa
 
-$cat /home/hadoop/.ssh/id_rsa
+$cat /home/$username/.ssh/id_rsa
 ```
 
 
 ```bash
-$cd ./.ssh
+$cd /home/$username/.ssh
 
 $ls -l
 id_rsa
@@ -72,4 +95,15 @@ id_rsa.pub
 
 $cp id_rsa.pub authorized_keys
 
+.ssh] ssh hadoop@slave1$cat ~/.ssh/id_rsa.pub >> authorized_keys
+.ssh] ssh hadoop@slave2$cat ~/.ssh/id_rsa.pub >> authorized_keys
+
+```
+
+##### 공개키 재분배
+
+```bash
+.ssh] scp authorized_keys hadoop@slave1:~/.ssh/
+.ssh] scp authorized_keys hadoop@slave2:~/.ssh/
+.ssh] ssh-add
 ```
