@@ -30,28 +30,46 @@ java -verison
 
 /home/hadoop
 
+```bash
 vi .bash_profile
 javapath hadooppath
 
 source .bash_profile
-
+```
 /etc/hosts
+```
 192.168.204.128 master
 192.168.204.128 backup
 192.168.204.129 slave1
 192.168.204.130 slave2
-
+```
 ##### 포트[master]
 firewall-cmd --permanent --zone=public --add-port=9000/tcp
 success
 firewall-cmd --reload
 
-##### 방화벽 내리기[master,slave1,2]
+##### 방화벽 내리기[master,slave1,slave2]
 firewall-cmd --permanent --add-source=192.168.204.128
 success
 firewall-cmd --reload
 
-##### ssh rsa키
-ssh-keygen -t rsa
+##### ssh rsa키[master,slave1,slave2]
+```bash
+$cd /home/username
 
-cat /home/hadoop/.ssh/id_rsa
+$ssh-keygen -t rsa
+
+$cat /home/hadoop/.ssh/id_rsa
+```
+
+
+```bash
+$cd ./.ssh
+
+$ls -l
+id_rsa
+id_rsa.pub
+
+$cp id_rsa.pub authorized_keys
+
+```
