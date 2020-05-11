@@ -94,9 +94,9 @@ id_rsa
 id_rsa.pub
 
 $cp id_rsa.pub authorized_keys
-
-.ssh] ssh hadoop@slave1$cat ~/.ssh/id_rsa.pub >> authorized_keys
-.ssh] ssh hadoop@slave2$cat ~/.ssh/id_rsa.pub >> authorized_keys
+[hadoop@master .ssh] $ssh hadoop@master$cat ~/.ssh/id_rsa.pub >> authorized_keys
+[hadoop@master .ssh] $ssh hadoop@slave1$cat ~/.ssh/id_rsa.pub >> authorized_keys
+[hadoop@master .ssh] $ssh hadoop@slave2$cat ~/.ssh/id_rsa.pub >> authorized_keys
 
 ```
 
@@ -106,4 +106,69 @@ $cp id_rsa.pub authorized_keys
 .ssh] scp authorized_keys hadoop@slave1:~/.ssh/
 .ssh] scp authorized_keys hadoop@slave2:~/.ssh/
 .ssh] ssh-add
+```
+
+##### 권한확인
+```bash
+cd /home/$username/.ssh
+644:rw-r--r--
+```
+##### 테스트
+```bash
+$ssh hadoop@master date
+$ssh hadoop@slave1 date
+$ssh hadoop@slave2 date
+```
+
+##### 하둡 환경설정파일 수정
+```bash
+$cd /usr/local/hadoop-2.10.0/etc/hadoop/
+```
+- hadoop-env.sh
+```
+# remote nodes.
+
+# The java implementation to use.
+export JAVA_HOME=/usr/local/jdk1.8.0.251
+
+```
+- masters
+```
+backup
+```
+- slaves
+```
+slave1
+slave2                        
+```
+- core-site.xml
+```
+<!-- Put site-specific property overrides in this file. -->
+
+<configuration>
+        <property>
+                <name>fs.default.name</name>
+                <value>hdfs://master:9000</value>
+        </property>
+        <property>
+                <name>hadoop.tmp.dir</name>
+                <value>/usr/local/hadoop-2.10.0/tmp</value>
+        </property>
+</configuration>
+
+```
+- hdfs-site.xml
+```
+<!-- Put site-specific property overrides in this file. -->
+<configuration>
+        <property>
+                <name>dfs.replication</name>
+                <value>3</value>
+        </property>
+        <property>
+                <name>dfs.permissions.enabled</name>
+                <value>false</value>
+        </property>
+
+</configuration>
 ```
